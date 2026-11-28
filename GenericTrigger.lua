@@ -1410,6 +1410,8 @@ local STAT_READERS = {
 	rangedAttackPower = function() return effectiveAttackPower(UnitRangedAttackPower) end,
 	mainHandSpeed = function() return weaponSpeed(false) end,
 	offHandSpeed = function() return weaponSpeed(true) end,
+	critChance = function() return GetCritChance() or 0 end,
+	rangedCritChance = function() return GetRangedCritChance() or 0 end,
 
 	-- The paperdoll's "spell damage" is the best school, not their sum, and
 	-- physical (school 1) is not part of that comparison.
@@ -2049,10 +2051,9 @@ PROTOTYPES["health"] = {
 			store = true, conditionType = "number" },
 		{ name = "name", type = "string", init = "UnitName(unit)",
 			store = true, conditionType = "string", display = "Name" },
-		-- UnitInRange is a ClassicAPI backport (a real 40yd position check); guard
-		-- it so a build without it can't error the whole compiled test. Refreshes
-		-- on this prototype's health events, not on movement -- a condition var, not
-		-- a real-time range gate.
+		-- UnitInRange is ClassicAPI's 40yd position check. Refreshes on this
+		-- prototype's health events, not on movement -- a condition var, not a
+		-- real-time range gate.
 		{ name = "inRange", type = "hidden", init = "(UnitInRange(unit) and true or false)",
 			store = true, conditionType = "bool", display = "In Range" },
 		{ name = "ignoreDead", type = "toggle", display = "Ignore Dead",
@@ -3899,9 +3900,9 @@ PROTOTYPES["experience"] = {
 -- conventions; the args here only name what to read. Always active -- a status
 -- surface for conditions/text, no required gate.
 --
--- Only what the client itself holds. Crit, hit, mp5 and weapon skill are not
--- fields on this client and cannot be read at all, so they are absent rather
--- than approximated -- see design/plans/CHARACTER_STATS_PLAN.md.
+-- Only what the client itself holds. Spell crit, hit, mp5 and weapon skill are
+-- not fields on this client and cannot be read at all, so they are absent rather
+-- than approximated.
 PROTOTYPES["charstats"] = {
 	displayName = "Character Stats",
 	wa2Event = "Character Stats",
@@ -3949,6 +3950,12 @@ PROTOTYPES["charstats"] = {
 			multiEntry = true, store = true, conditionType = "number" },
 		{ name = "offHandSpeed", type = "number", display = "Off Hand Speed",
 			init = [[WeakestAuras.CharacterStat("offHandSpeed")]],
+			multiEntry = true, store = true, conditionType = "number" },
+		{ name = "critChance", type = "number", display = "Melee Crit (%)",
+			init = [[WeakestAuras.CharacterStat("critChance")]],
+			multiEntry = true, store = true, conditionType = "number" },
+		{ name = "rangedCritChance", type = "number", display = "Ranged Crit (%)",
+			init = [[WeakestAuras.CharacterStat("rangedCritChance")]],
 			multiEntry = true, store = true, conditionType = "number" },
 
 		{ type = "header", display = "Spell" },

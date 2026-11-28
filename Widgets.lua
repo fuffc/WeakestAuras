@@ -4,8 +4,9 @@
 --
 -- WA.Widgets.BuildOptions(page, fields) paints a whole tab's controls from a
 -- plain array of field descriptors instead of hand-building a frame per field:
---   { type = "header"|"disclosure"|"toggle"|"input"|"multiline"|"range"|"select"
---            |"color"|"spell"|"item"|"icon"|"namelist"|"opnumber"|"button"|"menu"|"space"|"anchorgrid",
+--   { type = "header"|"disclosure"|"description"|"toggle"|"input"|"multiline"|"code"
+--            |"range"|"select"|"color"|"spell"|"item"|"talent"|"icon"|"texture"
+--            |"namelist"|"opnumber"|"button"|"menu"|"space"|"anchorgrid"|"anchorlayout",
 --     name = "...",
 --     key = "...",         -- stable field id, see below; omitted for header/button
 --     get = function() end, set = function(value) end,   -- color: get/set a {r,g,b,a}
@@ -48,9 +49,13 @@
 -- the widget (LibWidgets.NewCodeEditBox), not to this renderer.
 -- `spell` renders a spell-name/ID box with a live icon preview (numeric -> its
 -- spell icon); `item` is the same idea keyed by WA.ResolveItemID/GetItemInfo
--- instead. `icon` is the same box but stores a resolved texture path (a
--- spellID resolves to its icon; a raw path is kept as-is) -- the manual-icon
--- picker's stopgap input until a browsing widget lands. `opnumber` is an
+-- instead, and `talent` previews through the field's own `resolve(v)`. `icon`
+-- is the same box but stores a resolved texture path (a spellID resolves to its
+-- icon; a raw path is kept as-is), with a Browse button opening the icon
+-- picker; `texture` is `icon` with the texture picker. `description` is prose
+-- with no control: `name` is the whole body. `anchorgrid` is a clickable grid
+-- of anchor points; `anchorlayout` paints one from `grid` with `sideFields`
+-- stacked beside it. `opnumber` is an
 -- operator dropdown + number box on one line, for
 -- "stacks >= N" style filters. `menu` is a drop button whose face stays fixed
 -- at `name` (it labels an action, e.g. "+ Add Display Effect") and whose entries

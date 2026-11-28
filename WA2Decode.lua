@@ -22,10 +22,10 @@ local POW2 = { [0] = 1 }
 for i = 1, 13 do POW2[i] = POW2[i - 1] * 2 end
 
 -- LibDeflate emits *raw* deflate -- no zlib header, no checksum. That has no
--- magic bytes, so DecompressString cannot auto-detect it and the method must be
--- passed explicitly; omitting it (as ImportExport.lua does, where the data
--- really is zlib) refuses every WeakAuras string. Confirmed on this client by
--- /wa wa2probe, whose negative test is the live counterpart of this constant.
+-- magic bytes, so nothing can detect it and the method is passed explicitly:
+-- DecompressString's default is zlib before ClassicAPI 1.23.0, and omitting the
+-- method there refuses every WeakAuras string. /wa wa2probe's negative test is
+-- the live counterpart of this constant on those releases.
 local RAW_DEFLATE = (Enum and Enum.CompressionMethod and Enum.CompressionMethod.Deflate) or 0
 
 -- A wago aura is a few tens of KB. Anything past this is refused rather than

@@ -22,8 +22,25 @@ local function wrap(str, width)
 	return table.concat(out, "\n")
 end
 
+-- The method is named on every call. ClassicAPI's default is zlib before 1.23.0
+-- and raw deflate from it, and from it nothing is sniffed either, so an unnamed
+-- call writes whichever format the installed release prefers and reads only
+-- that one: the same string imports for one player and not for the next.
+local ZLIB = Enum.CompressionMethod.Zlib
+local RAW_DEFLATE = Enum.CompressionMethod.Deflate
+
 local function encodeBody(payload)
-	return E.EncodeBase64(E.CompressString(E.SerializeCBOR(payload)))
+	return E.EncodeBase64(E.CompressString(E.SerializeCBOR(payload), ZLIB))
+end
+
+-- The payload table, or nil when `bytes` is not that method's data. A wrong
+-- method returns nothing before ClassicAPI 1.23.0 and raises from it.
+local function inflateAs(bytes, method)
+	local ok, result = pcall(function()
+		return E.DeserializeCBOR(E.DecompressString(bytes, method))
+	end)
+	if ok and type(result) == "table" then return result end
+	return nil
 end
 
 -- Which addon's export format a pasted string is, by prefix alone: "wa1"
@@ -60,11 +77,12 @@ local function decode(text)
 	if not text then return nil end
 	text = string.gsub(text, "%s", "")
 	if string.sub(text, 1, string.len(MAGIC)) ~= MAGIC then return nil end
-	local ok, result = pcall(function()
-		return E.DeserializeCBOR(E.DecompressString(E.DecodeBase64(string.sub(text, string.len(MAGIC) + 1))))
-	end)
-	if not ok or type(result) ~= "table" then return nil end
-	return result
+	local ok, bytes = pcall(E.DecodeBase64, string.sub(text, string.len(MAGIC) + 1))
+	if not ok or type(bytes) ~= "string" then return nil end
+	-- Zlib is the format. Raw deflate is what a build calling CompressString
+	-- with no method wrote on ClassicAPI 1.23.0 and later, and those strings
+	-- are in circulation.
+	return inflateAs(bytes, ZLIB) or inflateAs(bytes, RAW_DEFLATE)
 end
 
 -- A deep copy with the non-transmissible fields stripped (WA2's

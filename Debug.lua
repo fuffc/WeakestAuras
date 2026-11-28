@@ -1,7 +1,6 @@
 -- WeakestAuras -- in-game probes and verification commands for the runtime
--- engine. Registers /wa probe, states, libs, addons, gen, load,
--- conditions, codeprobe, textprobe, csprobe, texprobe, levelprobe, plateprobe,
--- wa2probe, and wa2.
+-- engine, and the /wa <command> dispatch (D.HandleSlash, at the bottom) that
+-- reaches them.
 
 if WeakestAuras.disabled then return end
 
@@ -1197,8 +1196,9 @@ function D.Probe()
 		-- Round-trip a small table to confirm the chain actually works, not just
 		-- that the functions exist.
 		local ok, err = pcall(function()
-			local blob = C_EncodingUtil.EncodeBase64(C_EncodingUtil.CompressString(C_EncodingUtil.SerializeCBOR({ a = 1, b = "x", c = { 2, 3 } })))
-			local back = C_EncodingUtil.DeserializeCBOR(C_EncodingUtil.DecompressString(C_EncodingUtil.DecodeBase64(blob)))
+			local zlib = Enum.CompressionMethod.Zlib
+			local blob = C_EncodingUtil.EncodeBase64(C_EncodingUtil.CompressString(C_EncodingUtil.SerializeCBOR({ a = 1, b = "x", c = { 2, 3 } }), zlib))
+			local back = C_EncodingUtil.DeserializeCBOR(C_EncodingUtil.DecompressString(C_EncodingUtil.DecodeBase64(blob), zlib))
 			if type(back) ~= "table" or back.a ~= 1 or back.b ~= "x" or back.c[2] ~= 3 then
 				error("round-trip mismatch")
 			end
@@ -2881,10 +2881,10 @@ local PROBE_TEXT = "|cffff0000abc|rdef"
 -- control character is the sentinel rather than upstream's 3-byte U+E000.
 local SENTINEL = "\1"
 
--- Reads the caret as a raw byte offset. This client has no GetCursorPosition
--- (ClassicAPI TODO #96), so the position is recovered by inserting a byte the
-	-- text cannot contain and finding it -- the same trick the caret
--- save/restore rests on, which this therefore also proves out. Destructive:
+-- Reads the caret as a raw byte offset by inserting a byte the text cannot
+-- contain and finding it, rather than through EditBox:GetCursorPosition -- the
+-- same trick LibWidgets' caret save/restore rests on, since it assumes no
+-- ClassicAPI, which this therefore also proves out. Destructive:
 -- restoring the text resets the caret, so each read needs the key presses
 -- redone.
 local function probeReadCaret()
@@ -3881,6 +3881,6 @@ function D.HandleSlash(msg)
 		ensureFrame()
 		frame:Hide()
 	else
-		D.Log("[debug] unknown command \"" .. cmd .. "\". Available: dump [unit] [filter], watch [unit], events [EVENT ...], linkprobe, commprobe [charname|throttle [channel] [rate] [secs]], threat [send|query|tm|report|off], swipelog [secs], swipestress [N], track <spellName>, states <id>, conditions <id>, gen <id>, load <id>, probe, gcd, cdprobe <spell>, ver [version], codeprobe, textprobe, csprobe, texprobe [corners], progtex [id], levelprobe, plateprobe, wa2probe, wa2 <string>, codelive, codetab <1-8|tabs>, codefont <6-16>, rows, regions, configtest, prof [start|stop|report [n]|reset], libs, addons, export <id>, import, clear, show, hide")
+		D.Log("[debug] unknown command \"" .. cmd .. "\". Available: dump [unit] [filter], watch [unit], events [EVENT ...], linkprobe, commprobe [charname|throttle [channel] [rate] [secs]], threat [send|query|tm|report|off], swipelog [secs], swipestress [N], track <spellName>, states <id>, conditions <id>, gen <id>, load <id>, probe, gcd, cdprobe <spell>, ver [version], codeprobe, textprobe, csprobe, texprobe [corners], progtex [id], levelprobe, plateprobe, wa2probe, wa2 <string>, codelive, codetab <1-8|tabs>, codefont <6-16>, rows, regions, configtest, prof [start|stop|report [n] [kb]|reset], libs, addons, export <id>, import, clear, show, hide")
 	end
 end

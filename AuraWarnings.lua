@@ -214,9 +214,9 @@ end
 -- instead. One is what our row has room for: the trigger summary is pinned to
 -- the strip's left edge, so every extra icon truncates it.
 --
--- Each line of a mixed-severity body is labelled with its own severity, where
--- upstream prefixes an inline texture escape -- this client draws none, so
--- emitting one would print a path.
+-- Each line of a mixed-severity body is labelled with its own severity in
+-- words, where upstream prefixes an inline texture escape: an escape draws only
+-- while WA.hasInlineText holds, and prints its path when it does not.
 function WA.FormatWarnings(uid)
 	local own = uid and warnings[uid]
 	if not own then return nil end

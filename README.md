@@ -43,7 +43,17 @@ client will not find the addon under any other one.
 
 ## Usage
 
-`/wa` (or `/weakestauras`) opens the options window.
+`/wa` (or `/weakestauras`) opens the options window. A few commands are useful
+outside it:
+
+| Command | What it does |
+| --- | --- |
+| `/wa import` | Opens the import window |
+| `/wa export <aura>` | Opens the export window for an aura (or the selected one) |
+| `/wa prof start` / `stop` / `report` | Measures which parts of the addon cost frame time and memory, for a performance bug report |
+| `/wa dump [unit] [filter]` | Prints the auras on a unit as this client reports them (e.g. `/wa dump target HARMFUL`) |
+
+The other `/wa` subcommands are developer probes.
 
 ### Documentation
 
@@ -81,15 +91,15 @@ in-game verification.
 | Feature area | Practical status | State and notes |
 | --- | --- | --- |
 | Core display engine | Core functionality implemented | State handling, multi-trigger runtime, saved data, loading and display updates are implemented. Edge-case behavior is still being tested. |
-| Display regions | Core region types implemented | Icon, progress bar, text, texture, model, linear and circular progress texture, group and dynamic group regions are available. Stop Motion is not. |
-| Sub-regions | Core sub-regions implemented | Text, border, glow and tick sub-regions are available where the parent region supports them. |
-| Triggers | Broad trigger coverage (39/51) | Aura, cooldown, health, power, casts, combat log, items, equipment, range, talents, location, chat and other Vanilla-relevant triggers are available; parity varies by trigger. |
+| Display regions | Core region types implemented | Icon, progress bar, text, texture, model, linear and circular progress texture, empty, group and dynamic group regions are available. Stop Motion is not. |
+| Sub-regions | Core sub-regions implemented | Text, border, glow and tick sub-regions are available where the parent region supports them, and can be ordered above or below the region's own art. |
+| Triggers | Broad trigger coverage (39/51) | Aura, cooldown, health, power, casts, combat log, crowd control, swing timer, threat, totems, items, equipment, range, talents, location, chat and other Vanilla-relevant triggers are available; parity varies by trigger. |
 | Custom triggers and TSU | Core modes implemented | Status, event and Trigger State Updater modes are available, including custom states and clones, but several modern state fields and event systems are missing. |
 | Conditions and load rules | Classic/Vanilla coverage | Conditions, nested AND/OR checks and many load filters are available, with a smaller Classic/Vanilla status and instance surface. |
 | Clones and dynamic groups | Core clone/group behavior implemented | Clone state handling, sorting, limits, stagger, per-unit anchoring, every growth direction including custom, circular and grid, and animated expand and collapse are available. |
 | Animations | Core animations implemented | Region, sub-region and dynamic-group movement animations are available. Some upstream animation details remain different. |
-| Actions | Core actions implemented | Custom code, chat messages, sounds, looping and local glow actions are available, with fewer external glow targets. |
-| Text replacement and formats | Common formats implemented | Common dynamic text and numeric/time formats are available. Some upstream formats are still unavailable. |
+| Actions | Core actions implemented | Custom code, chat messages, looping and stoppable sounds, and glow actions on the aura, a named frame, a unit frame or a nameplate are available. |
+| Text replacement and formats | Common formats implemented | Dynamic text with the string, time, number, big-number and money formats is available. The Unit, GUID and GCD Time formats are not. |
 | Import/export and sharing | Native round-trip; foreign imports best effort | WeakestAuras has its own round-trip format, can translate many WeakAuras2 strings, and supports chat links. It does not export a WeakAuras2-compatible string. |
 
 The table describes practical feature coverage, not a guarantee that every aura
@@ -115,13 +125,14 @@ impose real limits:
 - **Regions and groups:** Stop Motion regions are unavailable. Unsupported
   imported region types are displayed as a fallback message rather than working
   as they do in WeakAuras2.
-- **Text:** turning a marker name back into `{rtN}` is not supported. Some WeakAuras2 text formats, including
-  GUID and GCDTime, are unavailable or reduced.
+- **Text:** turning a marker name back into `{rtN}` is not supported, and the
+  Unit, GUID and GCD Time text formats are unavailable.
 - **Custom code and actions:** custom code can use Lua 5.1 syntax, which
   ClassicAPI rewrites for the client's Lua 5.0 runtime, and must use this
   client's APIs and events. The aura environment is not sandboxed like WeakAuras2, so
-  only use custom code and imported auras you trust. Some action destinations
-  and external glow targets are also unavailable or reduced.
+  only use custom code and imported auras you trust. There is no Instance chat
+  destination, and glows aimed at a unit frame find only pfUI's and the default
+  frames.
 
 These differences are in addition to the Wago.io translation limitations above;
 they are the main reason a simple imported aura may work while a more elaborate

@@ -1,7 +1,6 @@
 -- WeakestAuras -- the addon-channel transport behind sharing a display through
 -- chat: a paced send queue, chunked transfers, and the guards that keep a
--- stranger's traffic from costing anything. Mirrors WA2's Transmission.lua (§13)
--- minus its Lua-source payloads, which this format cannot carry.
+-- stranger's traffic from costing anything. Mirrors WA2's Transmission.lua (§13).
 --
 -- Upstream section refs (§N) point at design/architecture/weakauras2-reference.md
 

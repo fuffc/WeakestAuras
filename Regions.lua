@@ -3968,10 +3968,8 @@ local function textAnchorPoint(data)
 	return row[data.justify or D.justifyH] or "CENTER"
 end
 
--- Auto mode: size the region to whatever the string just rendered as. Both
--- dimensions are measured, since GetStringHeight is absent here and GetHeight
--- stands in for it -- a FontString with no explicit height reports its own text's,
--- wrapping included.
+-- Auto mode: size the region to whatever the string just rendered as, wrapping
+-- included.
 --
 -- The result is written back to `data`, not merely onto the frame: group layout
 -- (childRect) computes a child's box from data.width/height and returns a

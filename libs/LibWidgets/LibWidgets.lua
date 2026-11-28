@@ -1,13 +1,16 @@
 -- LibWidgets -- a small, addon-agnostic UI widget library for 1.12 WoW
--- addons. Currently houses fourteen widgets: NewButton (a flat action button),
+-- addons. Its widgets: NewButton (a flat action button),
 -- NewTabButton (a NewButton carrying the lit "selected" look), NewTabStrip (a
 -- row of NewTabButtons that measures, wraps and reflows itself),
 -- NewIconButton (a small texture-faced button),
 -- NewCheckBox (a labelled checkbox), NewColorSwatch (a ColorPickerFrame swatch),
+-- NewAnchorGrid (a nine-point anchor picker),
 -- NewSlider (a value-carrying OptionsSliderTemplate slider), NewSpinBox (a
 -- drag/type/step number control), NewTextBox (a
 -- tooltip-backdrop-styled edit box), NewMultiLineEditBox (a scrollable
 -- multi-line edit box on this library's own slim slider, sized to its text),
+-- NewCodeEditBox (a syntax-coloured Lua editor with an error line and Reset),
+-- NewScrollBar (that slim slider on its own),
 -- NewScrollFrame (a chrome-free content scroller), NewDropButton (a
 -- value-picker popup button)
 -- NewIconPicker (a searchable icon-browser dialog)
@@ -16,7 +19,7 @@
 -- name label, optional trailing per-column widgets, reorder -- arrows + full
 -- drag-to-reorder with a ghost row, insertion indicator and cursor-edge
 -- auto-scroll -- and an optional add row built from NewButton + NewTextBox).
--- Further widgets are expected to join it under the same library name.
+-- GetColorPicker returns the shared colour picker dialog.
 --
 -- NewAnchorGrid is a nine-point anchor picker: a bordered 3x3 grid of small
 -- buttons whose selected point is highlighted. spec:
@@ -1546,10 +1549,10 @@ function LibWidgets.NewMultiLineEditBox(parent, spec)
 
 	-- Height of the measuring FontString's current text.
 	--
-	-- `GetStringHeight` does NOT exist on this client -- it is a 3.3.5 method,
-	-- and calling it errors. A FontString sizes its own region to its text, so
-	-- `GetHeight` is the reading that works here; the method check keeps a
-	-- client that does have it (or does not have either) from erroring.
+	-- `GetStringHeight` is absent on a stock 1.12 client, where calling it
+	-- errors. A FontString sizes its own region to its text, so `GetHeight` is
+	-- the reading that works without it; the method check keeps a client that
+	-- has neither from erroring.
 	local function measuredHeight()
 		if measure.GetStringHeight then
 			local h = measure:GetStringHeight()
@@ -3139,8 +3142,8 @@ function LibWidgets.NewCodeEditBox(parent, spec)
 	-- -----------------------------------------------------------------------
 	-- Caret save/restore, for live colouring only.
 	--
-	-- This client has no GetCursorPosition/SetCursorPosition, so the caret is
-	-- read by inserting a byte the text cannot contain and finding it, and
+	-- A stock 1.12 EditBox has no GetCursorPosition/SetCursorPosition, so the
+	-- caret is read by inserting a byte the text cannot contain and finding it, and
 	-- written by inserting a throwaway character at the target and selecting it
 	-- away. Both are confirmed working here: \1 survives a GetText round-trip,
 	-- and HighlightText/Insert index in raw bytes (escapes counted), which is

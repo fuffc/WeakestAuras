@@ -99,6 +99,7 @@ local DISPLAY_CODE_KEYS = {
 	{ key = "customSort", label = "custom sort" },
 	{ key = "customGrow", label = "custom grow" },
 	{ key = "customAnchorPerUnit", label = "custom anchor" },
+	{ key = "customAnchor", label = "custom anchor frame" },
 }
 
 -- Group fields carried beyond the region defaults. controlledChildren is
@@ -1047,7 +1048,9 @@ local GENERIC_ARG_NAMES = {
 	power = { powerDeficit = "deficit" },
 	-- Upstream's `hastepercent` is deliberately absent: theirs is a rating
 	-- conversion, ours the cast-speed multiplier, and equating them would carry
-	-- a wrong number across rather than none.
+	-- a wrong number across rather than none. `criticalpercent` likewise: theirs
+	-- is the best of melee, ranged and spell crit, and spell crit is unreadable
+	-- here, so neither critChance nor rangedCritChance is that number.
 	charstats = { attackPower = "attackpower", spellPower = "spellpower" },
 	experience = { xp = "currentXP", xpPercent = "percentXP" },
 	rangecheck = { distance = "range" },
@@ -1974,7 +1977,8 @@ end
 -- individual translation site.
 local CODE_KEYS = {
 	custom = true, untrigger = true, customText = true, customSort = true,
-	customAnchorPerUnit = true, customGrow = true, customTriggerLogic = true,
+	customAnchorPerUnit = true, customAnchor = true, customGrow = true,
+	customTriggerLogic = true,
 	customDuration = true, customName = true, customIcon = true,
 	customTexture = true, customStacks = true, customVariables = true,
 	customOverlay1 = true, customOverlay2 = true, customOverlay3 = true,
@@ -2028,6 +2032,8 @@ function WA.CollectImportCode(data, report, prefix)
 			active = data.grow == "CUSTOM"
 		elseif item.key == "customAnchorPerUnit" then
 			active = data.useAnchorPerUnit and true or false
+		elseif item.key == "customAnchor" then
+			active = data.anchorFrameType == "CUSTOM"
 		else
 			active = true
 		end
@@ -2600,6 +2606,7 @@ local function translateDisplay(source, report)
 	codeSource.conditions = data.conditions
 	codeSource.customSort = data.customSort
 	codeSource.customAnchorPerUnit = data.customAnchorPerUnit
+	codeSource.customAnchor = data.customAnchor
 	-- The disclosure has to show what will run, not what the author sent, or the
 	-- listed source and the saved source disagree wherever a call was rewritten.
 	-- `codeSource` is a copy of the upstream payload, so it needs the same pass;
