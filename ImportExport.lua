@@ -118,10 +118,21 @@ function WA.ExportRaw(id)
 	}
 	if WA.IsGroup(data) and data.controlledChildren then
 		payload.c = {}
-		for i = 1, #data.controlledChildren do
-			local child = WeakestAurasDB.displays[data.controlledChildren[i]]
-			if child then table.insert(payload.c, cleanForExport(child)) end
+		-- Recursive: every descendant travels, parents before children, and each
+		-- keeps its parent's id so the importer can rebuild the nesting.
+		local function collect(groupId, groupData)
+			for i = 1, #groupData.controlledChildren do
+				local childId = groupData.controlledChildren[i]
+				local child = WeakestAurasDB.displays[childId]
+				if child then
+					local c = cleanForExport(child)
+					c.parent = groupId
+					table.insert(payload.c, c)
+					if type(child.controlledChildren) == "table" then collect(childId, child) end
+				end
+			end
 		end
+		collect(id, data)
 	end
 
 	local ok, body = pcall(encodeBody, payload)
@@ -179,7 +190,9 @@ local function localPending(payload)
 				return nil, "child display " .. i .. " is not a table"
 			end
 			local child = WA.DeepCopy(payload.c[i])
-			child.parent = nil
+			-- child.parent is kept: it names the child's group by its exported id,
+			-- and InstallPendingImport maps it to the id the group gets here.
+			if type(child.parent) ~= "string" then child.parent = nil end
 			child.controlledChildren = nil
 			table.insert(children, child)
 		end
